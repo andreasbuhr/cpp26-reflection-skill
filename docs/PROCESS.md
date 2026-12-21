@@ -38,8 +38,10 @@ Run directories (transcript, compile log, work dir) live in `~/.cache/cpp26-refl
 ## Reading a run
 
 ```bash
+scripts/failures.py 10-layout -n 2      # last 2 runs of a task: each failed compile, its errors and the source line
 scripts/metrics.py <rundir> --report    # the agent's commands in order + every failed compile with its errors
 scripts/report.py                       # results/RESULTS.md: all runs as a table
+scripts/coverage.py                     # tasks/COVERAGE.md: which <meta> names the tasks exercise
 ```
 
 The numbers that matter, in this order:
@@ -47,7 +49,12 @@ The numbers that matter, in this order:
 1. **pass** — the hidden check.
 2. **fail-c** — failed compiler invocations. Each one is a place where the model believed something
    false about the language, the library or the compiler.
-3. **cost / output tokens / turns** — the price of the trial and error.
+3. **refl-fail** — the subset of failed compiles whose diagnostics are about reflection (a regex
+   heuristic in `scripts/metrics.py`). The rest are ordinary slips in the model's own test code
+   (wrong expectations, `assert` with commas), which no reflection skill should try to fix.
+4. **cost / output tokens / turns** — the price of the trial and error.
+
+Tasks with negative tests (14, 18) have intentional failed compiles; compare them by cost.
 
 ## The loop
 
@@ -55,10 +62,11 @@ For each task:
 
 1. `--no-skill --label baseline`. If the model passes with no failed compile, the task teaches
    nothing: the skill gets no new line for it.
-2. Read `metrics.py --report`. For each failed compile (and each hidden-check failure) write down
+2. Read `failures.py <task>`. For each failed compile (and each hidden-check failure) write down
    the false belief behind it, e.g. "`^^T && x`: thought `^^` binds tighter than the declarator".
 3. Add the shortest line to `SKILL.md` that corrects the belief: the wrong form, the right form,
-   nothing else. Verify the claim with the compiler first.
+   nothing else. Verify the claim with the compiler first. State a habit ("always write X"), not
+   a hazard ("X can fail when..."): see the wording experiment in `docs/OBSERVATIONS.md`.
 4. Re-run with the skill. Keep the line if failed compiles, cost or pass rate improve; otherwise
    reword or drop it. A single run is noisy: use `--repeat 3` before deciding close calls.
 5. When all tasks are done, run everything once more with the final skill (regression pass) and

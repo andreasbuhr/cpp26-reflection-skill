@@ -2,7 +2,7 @@
 //
 // A command line is described by a plain struct; its data members are the options:
 //
-//   enum class Level { debug, info, [[=cli::name{"warn"}]] warning };
+//   enum class Level { debug, info, warning [[=cli::name{"warn"}]] };
 //
 //   struct [[=cli::name{"serve"}, =cli::help{"Serve files over HTTP"}]] Serve {
 //       [[=cli::help{"more output"}, =cli::short_name{'v'}, =cli::count]]      int verbose = 0;

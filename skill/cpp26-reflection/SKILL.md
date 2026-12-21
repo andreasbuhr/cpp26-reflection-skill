@@ -11,9 +11,11 @@ description: C++26 static reflection (P2996 `^^`, splicers `[: :]`, `<meta>`, `t
 - Runtime code cannot contain a consteval-only subexpression: `printf("%d", a == b)` on two `info`s or `f(members_of(..).size())` is an error. Bind first: `constexpr bool same = a == b;`.
 - In `template for`, guard per-element queries with `if constexpr (is_function(m))`; under a plain `if` they are still evaluated and throw.
 - `'not a complete class type'` from `bases_of`/`nonstatic_data_members_of` usually means a non-class type (`int`, an enum) reached them, e.g. in a recursion over member types.
+- A reflected member may be a bit-field: never bind `obj.[:m:]` to a non-const reference (`auto& x = obj.[:m:]`, a `T&` parameter). Under `if constexpr (is_bit_field(m))` copy it, work on the copy, then `obj.[:m:] = copy;`.
 - `type_of` and `return_type_of` throw for constructors and destructors; use `parameters_of`.
 - `extract<T>` needs the exact type, no conversions: `extract<E>` for an enumerator (not `int`), `extract<int C::*>` for a non-static member. On a non-constexpr variable `extract`/`constant_of` is a hard error that `try`/`catch` cannot intercept.
 - `has_identifier` is false for template specializations, cv-qualified types, constructors, operators and conversion functions (go through `template_of` / `remove_cv` first), but true for a literal operator (its suffix): exclude those with `is_literal_operator`.
-- `has_ellipsis_parameter` is now `is_vararg_function`.
+- Renamed: `is_vararg_function` (was `has_ellipsis_parameter`); `access_context::designating_class()` (there is no `naming_class`).
+- `std::meta::current_class()` inside a lambda is the closure type, not the class around it.
 - Annotations on an enumerator go after its name: `red [[=x]]`.
 - `std::views::transform` etc. need `#include <ranges>`; you tend to forget it.
