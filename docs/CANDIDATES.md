@@ -127,3 +127,21 @@ Source task in brackets.
 - `is_complete_type(substitute(...))` instantiates and is true [14].
 - `identifier_of` returns `string_view`; compare `u8` literals with `u8identifier_of` [13].
 - GCC: `extract<int>(^^non_const_var)` is a hard error even inside try/catch [14].
+
+## From tasks 16/17 authoring
+- `^^T && expr` again: eight times in one authoring session [16, 17].
+- A named `define_static_array` result used as an expansion range must be `static constexpr`
+  (or be written inline in the statement) [17].
+- A function parameter cannot feed an expansion range (`consteval int f(info t) { template for
+  (... : define_static_array(members(t)))` -> 't is not a constant expression'): the class must
+  be a template parameter [17].
+- `continue` in `template for` does not discard the rest of the body at compile time; use
+  `if constexpr` for type-dependent skipping [17].
+- A bare pack is not a range: `template for (auto x : {a...})` [17].
+- `auto` return type with `return x;` inside an expansion over heterogeneous elements:
+  inconsistent deduction [17].
+- `make_signed(^^bool)`, `common_reference` without a common reference, `apply_result` on a
+  non-applicable pair throw; guard with `is_applicable_type`, `can_substitute` [16].
+- `current_class()` as default argument in a default member initializer is evaluated where the
+  aggregate is initialized; inside a lambda it yields the closure type [16].
+- Enumerators of a nested unscoped enum are not in `members_of(class)` [16].

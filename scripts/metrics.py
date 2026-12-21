@@ -28,6 +28,23 @@ def compiles(rundir):
                         src=pathlib.Path(str(base) + ".src")))
     return out
 
+REFL = re.compile(r"std::meta|reflect|consteval|splice|\^\^|\[:|operator new|annotation|template for|"
+                  r"expansion|define_static|define_aggregate|not a constant expression|constexpr string must be")
+
+def reflection_related(c):
+    """Heuristic: does this failed compile involve reflection (as opposed to an ordinary C++ slip)?
+    True if an error message, or the source line an error points at, mentions reflection constructs."""
+    for line in c["err"].splitlines():
+        mm = re.match(r"([^:\s]+):(\d+):\d+: (?:fatal )?error: (.*)", line)
+        if not mm: continue
+        if REFL.search(mm.group(3)): return True
+        sf = c["src"] / pathlib.Path(mm.group(1)).name
+        if sf.exists():
+            lines = sf.read_text(errors="replace").splitlines()
+            ln = int(mm.group(2))
+            if 0 < ln <= len(lines) and re.search(r"\^\^|\[:|template for|std::meta", lines[ln - 1]): return True
+    return False
+
 def metrics(rundir):
     ev = load(rundir)
     m = dict(input_tokens=None, output_tokens=None, cache_read_tokens=None, cache_creation_tokens=None,
@@ -52,6 +69,8 @@ def metrics(rundir):
     cs = compiles(rundir)
     m.update(tool_calls=tools, skill_used=skill_used, compiles=len(cs),
              failed_compiles=sum(1 for c in cs if c["rc"] != 0),
+             refl_failed_compiles=sum(1 for c in cs if c["rc"] != 0 and reflection_related(c)),
+             first_compile_ok=bool(cs) and cs[0]["rc"] == 0,
              compile_errors=sum(len(re.findall(r"\berror:", c["err"])) for c in cs),
              compile_s=round(sum(c["ms"] for c in cs) / 1000))
     return m
