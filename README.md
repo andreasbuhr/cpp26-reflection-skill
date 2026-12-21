@@ -42,8 +42,10 @@ Cost, tokens and compiles are the sum over the 19 tasks of the mean per task.
 - **this skill**: the `SKILL.md` in this repository, every task once; **previous revision**: the
   same without its last four additions, every task twice.
 - **arhwx**: [arhwx/cpp26-reflection-skill](https://github.com/arhwx/cpp26-reflection-skill),
-  the most complete public skill we found (about 16k tokens with its reference files; our
-  repository happens to have the same name).
+  the most complete public skill we found (about 16k tokens with its reference files).
+
+A note on the name: this repository was named before we were aware of the arhwx skill. The
+identical name is a coincidence; the two projects are unrelated.
 
 Per-task numbers: [results/COMPARISON.md](results/COMPARISON.md); every single run:
 [results/RESULTS.md](results/RESULTS.md) and `results/runs.jsonl`.
