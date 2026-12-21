@@ -77,6 +77,7 @@ Averages over the runs with that label. `fail-c` = compiler invocations by the a
 | 10-layout | skill-v7 | 2 | 2/2 | 0.61 | 7012 | 6.5 | 3.0 | 2.0 | 2.0 | 64 |
 | 10-layout | final | 2 | 2/2 | 0.62 | 7291 | 6.0 | 2.0 | 0.5 | 0.0 | 66 |
 | 10-layout | final-v11 | 1 | 1/1 | 0.57 | 6601 | 5.0 | 1.0 | 0.0 | 0.0 | 57 |
+| 10-layout | short-v12 | 3 | 3/3 | 0.58 | 6497 | 5.3 | 1.7 | 0.3 | 0.3 | 59 |
 | 11-annotations | baseline | 2 | 2/2 | 0.85 | 11152 | 5.5 | 2.5 | 1.5 | 1.5 | 104 |
 | 11-annotations | skill-v4 | 1 | 1/1 | 0.88 | 11096 | 9.0 | 5.0 | 4.0 | 4.0 | 103 |
 | 11-annotations | skill-v5 | 2 | 2/2 | 0.81 | 10555 | 6.5 | 2.0 | 1.0 | 1.0 | 98 |
@@ -85,6 +86,7 @@ Averages over the runs with that label. `fail-c` = compiler invocations by the a
 | 11-annotations | skill-v7 | 2 | 2/2 | 0.92 | 5620 | 4.0 | 3.0 | 1.5 | 1.5 | 54 |
 | 11-annotations | final | 2 | 2/2 | 0.84 | 10877 | 6.5 | 2.0 | 1.0 | 1.0 | 100 |
 | 11-annotations | final-v11 | 1 | 1/1 | 0.82 | 10424 | 7.0 | 2.0 | 1.0 | 1.0 | 100 |
+| 11-annotations | short-v12 | 1 | 1/1 | 0.81 | 10759 | 6.0 | 1.0 | 0.0 | 0.0 | 101 |
 | 12-type-trait-metafunctions | baseline | 2 | 2/2 | 0.95 | 13024 | 5.0 | 3.0 | 1.0 | 1.0 | 116 |
 | 12-type-trait-metafunctions | skill-v4 | 1 | 1/1 | 0.84 | 10848 | 7.0 | 3.0 | 3.0 | 2.0 | 95 |
 | 12-type-trait-metafunctions | competitor-arhwx | 1 | 1/1 | 0.99 | 11010 | 7.0 | 2.0 | 1.0 | 1.0 | 96 |
@@ -99,6 +101,7 @@ Averages over the runs with that label. `fail-c` = compiler invocations by the a
 | 13-scopes-and-names | skill-v7 | 2 | 2/2 | 1.87 | 25902 | 19.0 | 83.0 | 8.0 | 4.5 | 454 |
 | 13-scopes-and-names | final | 2 | 2/2 | 1.53 | 18660 | 11.0 | 7.5 | 3.0 | 3.0 | 176 |
 | 13-scopes-and-names | final-v11 | 1 | 1/1 | 1.54 | 20623 | 11.0 | 8.0 | 3.0 | 3.0 | 199 |
+| 13-scopes-and-names | short-v12 | 3 | 3/3 | 1.84 | 23809 | 12.7 | 10.3 | 6.7 | 5.7 | 228 |
 | 14-errors-and-consteval | baseline | 2 | 2/2 | 1.54 | 20863 | 16.0 | 129.5 | 112.5 | 21.5 | 260 |
 | 14-errors-and-consteval | skill-v4 | 1 | 1/1 | 0.79 | 9915 | 7.0 | 9.0 | 8.0 | 8.0 | 92 |
 | 14-errors-and-consteval | skill-v5 | 2 | 2/2 | 1.36 | 17701 | 16.0 | 79.5 | 62.5 | 7.0 | 198 |
@@ -118,6 +121,7 @@ Averages over the runs with that label. `fail-c` = compiler invocations by the a
 | 16-leftover-metafunctions | competitor-arhwx | 1 | 1/1 | 1.70 | 20426 | 12.0 | 8.0 | 2.0 | 2.0 | 191 |
 | 16-leftover-metafunctions | final | 2 | 2/2 | 1.58 | 21191 | 13.0 | 10.0 | 4.5 | 3.5 | 203 |
 | 16-leftover-metafunctions | final-v11 | 1 | 1/1 | 1.19 | 16122 | 8.0 | 6.0 | 1.0 | 1.0 | 144 |
+| 16-leftover-metafunctions | short-v12 | 2 | 2/2 | 1.92 | 25932 | 16.5 | 12.5 | 5.5 | 5.0 | 250 |
 | 17-expansion-statements | baseline | 2 | 2/2 | 0.82 | 11124 | 4.0 | 3.0 | 2.0 | 0.5 | 110 |
 | 17-expansion-statements | skill-v7 | 2 | 2/2 | 0.83 | 10826 | 7.0 | 3.0 | 1.0 | 0.0 | 106 |
 | 17-expansion-statements | competitor-arhwx | 1 | 1/1 | 0.92 | 11317 | 6.0 | 2.0 | 0.0 | 0.0 | 110 |
@@ -128,6 +132,7 @@ Averages over the runs with that label. `fail-c` = compiler invocations by the a
 | 18-cli-parser | competitor-arhwx | 2 | 2/2 | 2.34 | 34662 | 8.5 | 6.0 | 4.0 | 0.5 | 330 |
 | 18-cli-parser | final | 2 | 2/2 | 2.20 | 33075 | 10.0 | 6.5 | 3.0 | 1.5 | 316 |
 | 18-cli-parser | final-v11 | 1 | 1/1 | 1.97 | 29151 | 8.0 | 7.0 | 5.0 | 3.0 | 279 |
+| 18-cli-parser | short-v12 | 1 | 1/1 | 1.96 | 29498 | 9.0 | 4.0 | 3.0 | 0.0 | 278 |
 | 19-interface-proxy | baseline | 2 | 2/2 | 1.68 | 25594 | 8.0 | 4.0 | 2.0 | 0.0 | 244 |
 | 19-interface-proxy | skill-v9 | 2 | 2/2 | 1.52 | 22576 | 7.5 | 3.0 | 1.0 | 0.5 | 212 |
 | 19-interface-proxy | skill-v11 | 2 | 2/2 | 1.81 | 26026 | 12.0 | 9.0 | 4.5 | 3.0 | 251 |

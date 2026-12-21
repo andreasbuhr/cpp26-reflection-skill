@@ -100,6 +100,33 @@ model's own tests, `assert(a == &x<T, U>)` (a comma inside a macro argument, in 
 platform facts (`wchar_t` is unsigned on aarch64). A reflection skill should not grow lines for
 those.
 
+## Can it be shorter? A filler-word ablation
+
+Label `short-v12`: the shipped skill with 43 words (8%) removed in six places that carry no
+technical content, among them "; you tend to forget it" on the `<ranges>` line, ", not the class
+around it", ", e.g. in a recursion over member types" and the title's "the mistakes you actually
+make". Ten runs on the tasks where the touched lines matter (10 x3, 13 x3, 16 x2, 11, 18).
+
+Missing `#include <ranges>`, same five tasks, runs with the mistake:
+
+| | 10 | 11 | 13 | 16 | 18 | all |
+|---|---|---|---|---|---|---|
+| no `<ranges>` line (no skill, skill v4-v6) | 3/6 | 1/6 | 3/6 | 1/2 | 0/3 | 8/23 |
+| "... need `#include <ranges>`; you tend to forget it." | 0/5 | 0/5 | 1/5 | 0/7 | 0/5 | 1/27 |
+| "... need `#include <ranges>`." | 0/3 | 0/1 | 0/3 | 2/2 | 0/1 | 2/10 |
+
+- The line itself clearly works (8/23 against 1/27).
+- The four extra words: the shortened line still worked on tasks 10 and 13, but the include was
+  forgotten in both runs of task 16, where the full line has 0/7. Overall 2/10 against 1/27
+  (one-sided Fisher p = 0.17): a hint that the words help, not a proof.
+- Nothing got better with the short variant: all 10 runs pass, cost summed over the five tasks is
+  $7.11 against $6.09 (v11) and $6.77 (v10), within noise but not in favour of shortening.
+
+Decision: the words stay. They cost about 60 tokens per session; one avoided failed compile is
+worth far more than that, so removing them is only justified by evidence that they do nothing,
+and the little evidence there is points the other way. Settling it would take roughly 20 to 30
+runs per variant on tasks like 16.
+
 ## Compared with the best public skill
 
 Label `competitor-arhwx`: the same 19 tasks with
@@ -114,7 +141,8 @@ $17.74 with ours): what it saves in trial and error it spends on context. See
 - 1 to 3 runs per task and label; a single run of the same task varies by a factor of two in cost.
   Sums over the tasks and the per-mistake counts are meaningful, single cells are not.
 - The final regression ran twice per task on skill v10 and once per task on v11 (v10 plus four
-  additions). Labels `skill-v0` .. `skill-v9` in `results/RESULTS.md` are earlier states of the text.
+  additions). Labels `skill-v0` .. `skill-v9` in `results/RESULTS.md` are earlier states of the text,
+  `short-v12` is the ablation above.
 - Tasks 14 and 18 contain negative tests, so their failed-compile counts are mostly intentional.
 - One compiler (GCC trunk 17 snapshot 20261220), one platform (aarch64 Linux in Docker).
 - The tasks were written by the same model family that solves them, with reference solutions
