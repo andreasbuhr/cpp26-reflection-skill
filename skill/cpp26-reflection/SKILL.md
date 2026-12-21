@@ -6,5 +6,6 @@ description: C++26 static reflection (P2996 `^^`, splicers `[: :]`, `<meta>`, `t
 
 Build: `g++ -std=c++26 -freflection` (GCC 16+), `#include <meta>`.
 
-- `^^T && x` parses `T&&` as a type: write `(^^T) && x`. Same for `^^T & x`, `^^T * x`.
+- Style rule, no exceptions: as an operand of `==`/`!=`, write a reflect-expression in parentheses: `x == (^^T)`. Unparenthesized, a following `&&`, `&`, `*`, `(`, `[` is parsed into the type, so `a == ^^int && b` does not compile.
 - A concept cannot be spliced (`template [:C:]<T>` is an error): use `[:substitute(C, {^^T}):]`.
+- `type_of` throws for constructors and destructors; inspect `parameters_of` instead.
