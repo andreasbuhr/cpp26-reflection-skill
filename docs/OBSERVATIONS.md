@@ -2,17 +2,28 @@
 
 ## Headline
 
-Without any skill, Fable 5.2 passes every task (15/15 tasks, 33/33 baseline runs). It already
-knows the final API: `access_context` arguments, `define_static_array` before `template for`,
-`dealias(^^std::string)`, `reflect_function` for overloads, `members_of` + `unchecked()` for private
-members and constructors, `-std=c++26 -freflection`. What the skill can buy is therefore not pass
-rate but fewer failed compiles, turns and tokens. Everything the well-known "pitfall lists" on the
-web say about those basics would be dead weight for this model.
+Without any skill, Fable 5.2 passes 18 of the 19 tasks (all baseline runs of tasks 01-17 and 19).
+It already knows the final API: `access_context` arguments, `define_static_array` before
+`template for`, `dealias(^^std::string)`, `reflect_function` for overloads, `members_of` +
+`unchecked()` for private members and constructors, `-std=c++26 -freflection`. On those tasks the
+skill cannot buy pass rate, only fewer failed compiles, turns and tokens. Everything the well-known
+"pitfall lists" on the web say about those basics would be dead weight for this model.
+
+The exception is the largest task, 18 (a CLI parser generated from annotated structs): 0/2 without
+the skill, both times for the same two reasons, neither of which the model's own tests caught:
+
+- generic member code written as `auto& x = obj.[:m:]`, which does not compile once a spec has a
+  bit-field member;
+- `identifier_of` / `has_identifier` used on a class template specialization (`Window<double>`),
+  which has no identifier.
+
+With the skill (one line for each) it passes 2/2. So the lines that matter most are not about
+syntax the compiler rejects at once, but about cases the model does not think of testing.
 
 ## What it does get wrong (and the skill line that answers it)
 
 Counts are sessions in which the mistake cost a failed compile: `R` = headless task runs without
-the skill, `A` = Fable agents authoring the tasks' reference solutions (6 sessions + mine).
+the skill, `A` = Fable agents authoring the tasks' reference solutions (8 sessions + mine).
 
 | mistake | seen | skill line |
 |---|---|---|
@@ -30,6 +41,10 @@ the skill, `A` = Fable agents authoring the tasks' reference solutions (6 sessio
 | `has_ellipsis_parameter` | R: 06 | rename rule |
 | enumerator annotation before the name | R: 11 | annotation rule |
 | missing `#include <ranges>` | R: 10, 11, 13; A: 2 | ranges rule |
+| reference bound to a spliced bit-field member | R: 18 (2/2, hidden check failed) | bit-field rule |
+| identifier of a template specialization / literal operator | R: 18 (2/2, hidden check failed), 06 (hidden check failed once) | `has_identifier` rule |
+| `current_class()` in a lambda expected to be the enclosing class | R: 16 (3/4) | lambda rule |
+| `access_context::naming_class()` | R: 16 (2/6) | rename rule |
 
 `docs/CANDIDATES.md` lists everything else that tripped an authoring agent but has not (yet)
 shown up in a task run; those are deliberately not in the skill.

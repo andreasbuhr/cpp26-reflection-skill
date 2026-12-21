@@ -290,7 +290,7 @@ static_assert(list_is(sol::missing<zoo::Partial, zoo::Device>, {
     "consume(unique_ptr<int, default_delete<int>>) -> int",
     "reset() noexcept -> int",
     "tally(int*, char const* const*) -> long"}));
-// an interface is not an implementation of itself only if ... it is: same public declarations
+// a class without bases implements the interface it describes itself
 static_assert(sol::implements<zoo::Small, zoo::Small>);
 
 static_assert(std::is_constructible_v<sol::dyn<zoo::Device>, zoo::Sensor&>);

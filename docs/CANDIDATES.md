@@ -145,3 +145,25 @@ Source task in brackets.
 - `current_class()` as default argument in a default member initializer is evaluated where the
   aggregate is initialized; inside a lambda it yields the closure type [16].
 - Enumerators of a nested unscoped enum are not in `members_of(class)` [16].
+
+## From tasks 18/19 authoring
+- `return_type_of(f)` keeps a type alias (GCC), while `type_of` of a parameter or data member is
+  the underlying type: `return_type_of(f) == ^^void` is false for `using Nothing = void; Nothing
+  f();`. One blind solver failed the hidden check of task 19 on exactly this. Use
+  `dealias(return_type_of(f))` [19].
+- `^^T && expr` again [19].
+- `identifier_of` on a class template specialization or a fundamental type throws; go through
+  `template_of` [18, 19].
+- Enumerator annotation before the name [18].
+- `extract<long long>` of a `std::size_t` template argument throws (exact type needed) [19].
+- `const char*` to a literal in an annotation on a member function: `'reflect_constant failed'`;
+  use a consteval constructor that stores `std::define_static_string(s)` [19].
+- `std::format("{}", double)` / `std::to_chars(double)` are not constexpr [18].
+- `p->[:priv:]()` is access-checked; `(p->*&[:priv:])()` is not [19].
+- Operators and constructors have no identifier; member function templates are not
+  `is_function` [19].
+- GCC: `const T object{};` in constant evaluation with a `std::string` default member initializer
+  fails ('modifying a const object'); use a non-const object [18].
+- `is_class_type` is false for unions [18].
+- Default argument values cannot be read, only `has_default_argument` [19].
+- Bit-field members: a reference cannot bind to `obj.[:m:]`; copy and write back [18].
