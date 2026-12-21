@@ -1,0 +1,19 @@
+#!/bin/bash
+# Logging wrapper around the real g++ (mounted over PATH inside the run container).
+# Every invocation by the agent is recorded in /cclog so failed compiles can be counted
+# and inspected afterwards: <n>.cmd, <n>.err, <n>.rc and (on failure) <n>.src/.
+REAL=/opt/gcc-trunk/bin/g++
+if [ -n "${CCLOG_OFF:-}" ] || [ ! -d /cclog ]; then exec "$REAL" "$@"; fi
+n=$(date +%s%N).$$
+{ pwd; printf '%s\n' "$*"; } > /cclog/$n.cmd
+start=$(date +%s%N)
+"$REAL" "$@" 2> /cclog/$n.err; rc=$?
+cat /cclog/$n.err >&2
+echo "$rc $(( ($(date +%s%N) - start) / 1000000 ))" > /cclog/$n.rc
+if [ $rc -ne 0 ]; then
+  mkdir -p /cclog/$n.src
+  for a in "$@"; do case "$a" in *.cpp|*.hpp|*.h|*.cc|*.cxx|*.ixx|*.cppm) [ -f "$a" ] && cp "$a" /cclog/$n.src/ ;; esac; done
+  # headers next to the sources are usually what is being developed
+  cp ./*.hpp ./*.h /cclog/$n.src/ 2>/dev/null
+fi
+exit $rc
