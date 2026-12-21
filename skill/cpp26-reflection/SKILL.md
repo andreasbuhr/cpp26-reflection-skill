@@ -6,7 +6,7 @@ description: C++26 static reflection (P2996 `^^`, splicers `[: :]`, `<meta>`, `t
 
 - Style rule, no exceptions: as an operand of `==`/`!=`, write a reflect-expression in parentheses: `x == (^^T)`. Unparenthesized, a following `&&`, `&`, `*`, `(`, `[` is parsed into the type, so `a == ^^int && b` does not compile.
 - Splice as template argument: `typename [:T:]` for a type, `([:V:])` for a value, never bare `[:r:]`. Concepts and template template arguments cannot be spliced at all: use `[:substitute(tmpl, {args}):]`.
-- Reflected constants must be structural and must not point into a string literal. This covers `define_static_array` elements (including members of an element struct), `reflect_constant` arguments and annotation values: `std::string_view`, `std::string` and `"lit"` fail with `'reflect_constant failed'`. Store `const char*` obtained from `std::define_static_string(s)`.
+- `std::define_static_array` elements, `reflect_constant` arguments and annotation values must be structural and must not point into a string literal or into `identifier_of` storage: `std::string_view`, `std::string` (also as a member of the element type), `"lit"` and `identifier_of(m).data()` all fail with `'reflect_constant failed'`. Use `const char*` from `std::define_static_string(s)`, or avoid static storage and return a `std::array<std::string_view, N>`.
 - `define_static_string`, `define_static_array`, `define_static_object` are in `std::`, not `std::meta::`.
 - Runtime code cannot contain a consteval-only subexpression: `printf("%d", a == b)` on two `info`s or `f(members_of(..).size())` is an error. Bind first: `constexpr bool same = a == b;`.
 - In `template for`, guard per-element queries with `if constexpr (is_function(m))`; under a plain `if` they are still evaluated and throw.
@@ -15,3 +15,4 @@ description: C++26 static reflection (P2996 `^^`, splicers `[: :]`, `<meta>`, `t
 - `extract<T>` needs the exact type, no conversions: `extract<E>` for an enumerator (not `int`), `extract<int C::*>` for a non-static member. On a non-constexpr variable `extract`/`constant_of` is a hard error that `try`/`catch` cannot intercept.
 - `has_ellipsis_parameter` is now `is_vararg_function`.
 - Annotations on an enumerator go after its name: `red [[=x]]`.
+- `std::views::transform` etc. need `#include <ranges>`; you tend to forget it.
