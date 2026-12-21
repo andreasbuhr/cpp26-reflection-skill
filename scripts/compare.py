@@ -30,8 +30,9 @@ tasks = sorted(t for t in {r["task"] for r in runs} if all(cell[t, n] for n, _ i
 def mean(rs, k):
     return statistics.mean(r.get(k) or 0 for r in rs)
 
-METRICS = [("cost_usd", "cost $", "{:.2f}"), ("failed_compiles", "fail-c", "{:.1f}"),
-           ("refl_failed_compiles", "refl-fail", "{:.1f}"), ("turns", "turns", "{:.1f}")]
+METRICS = [("cost_usd", "cost $", "{:.2f}"), ("output_tokens", "out tok", "{:.0f}"),
+           ("failed_compiles", "fail-c", "{:.1f}"), ("refl_failed_compiles", "refl-fail", "{:.1f}"),
+           ("turns", "turns", "{:.1f}")]
 names = [n for n, _ in cols]
 out = [f"# Comparison ({a.model})", "",
        "Mean per task over the runs of each column, then the sum of those means. `pass` = hidden check;",
@@ -56,6 +57,9 @@ row = f"| **sum ({len(tasks)} tasks)** | " + " | ".join(f"{npass[n]}/{nruns[n]}"
 for k, _, fmt in METRICS:
     row += " | " + " | ".join("**" + fmt.format(tot[k, n]) + "**" for n in names)
 out.append(row + " |")
+out += ["", "## Totals", "", "| | runs passed | " + " | ".join(t for _, t, _ in METRICS) + " |", "|---|---|" + "---|" * len(METRICS)]
+for n in names:
+    out.append(f"| {n} | {npass[n]}/{nruns[n]} | " + " | ".join(fmt.format(tot[k, n]) for k, _, fmt in METRICS) + " |")
 text = "\n".join(out) + "\n"
 print(text)
 if a.write:
