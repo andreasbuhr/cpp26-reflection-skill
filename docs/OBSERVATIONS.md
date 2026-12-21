@@ -9,15 +9,15 @@ It already knows the final API: `access_context` arguments, `define_static_array
 skill cannot buy pass rate, only fewer failed compiles, turns and tokens. Everything the well-known
 "pitfall lists" on the web say about those basics would be dead weight for this model.
 
-The exception is the largest task, 18 (a CLI parser generated from annotated structs): 0/2 without
-the skill, both times for the same two reasons, neither of which the model's own tests caught:
+The exception is the largest task, 18 (a CLI parser generated from annotated structs): 1/3 without
+the skill, failing both times for the same two reasons, neither of which the model's own tests caught:
 
 - generic member code written as `auto& x = obj.[:m:]`, which does not compile once a spec has a
   bit-field member;
 - `identifier_of` / `has_identifier` used on a class template specialization (`Window<double>`),
   which has no identifier.
 
-With the skill (one line for each) it passes 2/2. So the lines that matter most are not about
+With the skill (one line for each) it passes 5/5. So the lines that matter most are not about
 syntax the compiler rejects at once, but about cases the model does not think of testing.
 
 ## What it does get wrong (and the skill line that answers it)
@@ -45,6 +45,10 @@ the skill, `A` = Fable agents authoring the tasks' reference solutions (8 sessio
 | identifier of a template specialization / literal operator | R: 18 (2/2, hidden check failed), 06 (hidden check failed once) | `has_identifier` rule |
 | `current_class()` in a lambda expected to be the enclosing class | R: 16 (3/4) | lambda rule |
 | `access_context::naming_class()` | R: 16 (2/6) | rename rule |
+| `is_explicit_object_member_function` / `has_explicit_object_parameter` (do not exist) | R: 05, 08, 16 | rename rule |
+| `constexpr auto v = f();` with `f` returning a consteval `std::vector` ('result of operator new') | R: 10, 11, 13, 16 (4 of 42 baseline runs, 3 of 38 with skill v10) | constexpr-variable rule |
+| runtime index into a table of structs that have an `info` member | R: 18 (3/4) | consteval-only rule |
+| `return_type_of(f) == ^^void` with an alias return type (silently false) | A: 1 blind solve of task 19 failed its hidden check | dealias rule |
 
 `docs/CANDIDATES.md` lists everything else that tripped an authoring agent but has not (yet)
 shown up in a task run; those are deliberately not in the skill.
@@ -73,9 +77,45 @@ hazard.
 compiles to find that a `double` member had fallen into its "class" branch; with the hint
 ("usually means a non-class type reached them") the next two runs fixed it in one.
 
+## Per-mistake counts
+
+`scripts/patterns.py` greps the compile logs of every run for the diagnostics of the known
+mistakes ([results/PATTERNS.md](../results/PATTERNS.md)). Runs with at least one such failure:
+
+| mistake | no skill (42 runs) | skill v10 (38) | skill v11, shipped (19) | arhwx (20) |
+|---|---|---|---|---|
+| `a == ^^T && b` | 10 | 2 | 1 | 4 |
+| non-structural `define_static_array` / annotation value | 4 | 0 | 0 | 2 |
+| consteval-only value in runtime code | 7 | 4 | 0 | 1 |
+| `constexpr` variable holding a consteval vector | 4 | 3 | 0 | 0 |
+| member queries on a non-class type | 2 | 3 | 2 | 1 |
+| missing `#include <ranges>` | 5 | 1 | 0 | 1 |
+
+The two rows where v10 did not help are what v11 added lines for. "Member queries on a non-class
+type" is not prevented by its line (the model forgets a `double` or pointer case in its own type
+switch); the line only makes the fix take one compile instead of several.
+
+What remains with the skill is almost entirely outside reflection: wrong expectations in the
+model's own tests, `assert(a == &x<T, U>)` (a comma inside a macro argument, in 2 of 19 runs),
+platform facts (`wchar_t` is unsigned on aarch64). A reflection skill should not grow lines for
+those.
+
 ## Compared with the best public skill
 
-`results/RESULTS.md`, label `competitor-arhwx`: the same 15 tasks with
+Label `competitor-arhwx`: the same 19 tasks with
 [arhwx/cpp26-reflection-skill](https://github.com/arhwx/cpp26-reflection-skill) (about 16k tokens
-with references). It passes everything too, at about the cost of using no skill at all: what it
-saves in failed compiles it spends on context. See the README for the current numbers.
+with references). It passes everything (20/20, including task 18 twice) and has as few failed
+compiles as our skill, but at the cost of using no skill at all ($20.38 against $20.56 without and
+$17.74 with ours): what it saves in trial and error it spends on context. See
+[results/COMPARISON.md](../results/COMPARISON.md).
+
+## Limits of these numbers
+
+- 1 to 3 runs per task and label; a single run of the same task varies by a factor of two in cost.
+  Sums over the tasks and the per-mistake counts are meaningful, single cells are not.
+- The final regression ran twice per task on skill v10 and once per task on v11 (v10 plus four
+  additions). Labels `skill-v0` .. `skill-v9` in `results/RESULTS.md` are earlier states of the text.
+- Tasks 14 and 18 contain negative tests, so their failed-compile counts are mostly intentional.
+- One compiler (GCC trunk 17 snapshot 20261220), one platform (aarch64 Linux in Docker).
+- The tasks were written by the same model family that solves them, with reference solutions
+  checked by the compiler; a task can still be unfair in ways neither noticed.

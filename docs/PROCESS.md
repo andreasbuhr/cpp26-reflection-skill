@@ -8,6 +8,7 @@ to get that thing wrong, and it stays only if it measurably helps.
 ```bash
 scripts/build-image.sh            # GCC trunk snapshot in Docker (about 25 minutes)
 scripts/check_reference.sh        # every task's reference solution must pass its hidden check
+scripts/check_claims.sh           # every rule of the skill: one snippet that must compile, one that must fail
 ```
 
 Requirements: Docker, Python 3, and the `claude` CLI logged in (`claude -p` is used headless).
@@ -41,6 +42,8 @@ Run directories (transcript, compile log, work dir) live in `~/.cache/cpp26-refl
 scripts/failures.py 10-layout -n 2      # last 2 runs of a task: each failed compile, its errors and the source line
 scripts/metrics.py <rundir> --report    # the agent's commands in order + every failed compile with its errors
 scripts/report.py                       # results/RESULTS.md: all runs as a table
+scripts/compare.py baseline v3 --write   # results/COMPARISON.md: labels side by side, per task and summed
+scripts/patterns.py baseline v3 --write  # results/PATTERNS.md: runs per known mistake (greps the compile logs)
 scripts/coverage.py                     # tasks/COVERAGE.md: which <meta> names the tasks exercise
 ```
 
@@ -65,12 +68,15 @@ For each task:
 2. Read `failures.py <task>`. For each failed compile (and each hidden-check failure) write down
    the false belief behind it, e.g. "`^^T && x`: thought `^^` binds tighter than the declarator".
 3. Add the shortest line to `SKILL.md` that corrects the belief: the wrong form, the right form,
-   nothing else. Verify the claim with the compiler first. State a habit ("always write X"), not
+   nothing else. Verify the claim with the compiler first and keep the probe as
+   `skill/claims/NN_name.ok.cpp` / `.bad.cpp` (`scripts/check_claims.sh` runs them all). State a habit ("always write X"), not
    a hazard ("X can fail when..."): see the wording experiment in `docs/OBSERVATIONS.md`.
 4. Re-run with the skill. Keep the line if failed compiles, cost or pass rate improve; otherwise
    reword or drop it. A single run is noisy: use `--repeat 3` before deciding close calls.
-5. When all tasks are done, run everything once more with the final skill (regression pass) and
-   prune lines that no task needs.
+5. When all tasks are done, run everything once more with the final skill (regression pass),
+   then `patterns.py`: a mistake that still shows up as often as without the skill means its line
+   does not work (reword it) and a mistake that never shows up without the skill means its line
+   is not needed for this model (delete it). Add a regex to `patterns.py` for every new line.
 
 `docs/OBSERVATIONS.md` records, per task, what the model got wrong and which skill line answers it.
 
